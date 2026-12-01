@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>على قدّك - عيارات الحلويات السورية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF6F0;
+      --card-bg: rgba(255, 253, 249, 0.94);
+      --gold: #C87D4B;
+      --gold-dark: #B0693A;
+      --pistachio: #263B2D;
+      --text-dark: #2D241E;
+      --text-muted: #7A6E65;
+      --border-soft: #E5DCD0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #EFE9E0;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(200, 125, 75, 0.14) 0%, transparent 34%),
+        radial-gradient(circle at 90% 22%, rgba(38, 59, 45, 0.11) 0%, transparent 38%),
+        radial-gradient(circle at 20% 82%, rgba(38, 59, 45, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 86% 88%, rgba(200, 125, 75, 0.13) 0%, transparent 36%);
+      position: relative;
+      overflow: hidden;
+      min-height: 100vh;
+      padding: 20px 18px 30px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(45, 36, 30, 0.08);
+    }
+    .bg-shapes { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .shape-ring { position: absolute; border-radius: 50%; border: 1.5px dashed rgba(200, 125, 75, 0.22); }
+    .shape-ring-1 { width: 170px; height: 170px; top: 68px; left: -55px; }
+    .shape-ring-2 { width: 130px; height: 130px; bottom: 110px; right: -45px; border-color: rgba(38, 59, 45, 0.16); }
+    .shape-blob { position: absolute; width: 110px; height: 110px; top: 42%; right: -35px; border-radius: 42% 58% 65% 35% / 45% 38% 62% 55%; background: linear-gradient(135deg, rgba(200, 125, 75, 0.09), rgba(38, 59, 45, 0.06)); }
+    .content-layer { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; }
+
+    .header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--border-soft); margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin: 0 auto; }
+    .brand-icon { width: 38px; height: 38px; background: var(--gold); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 2px solid var(--pistachio); }
+    .brand-title { font-size: 24px; font-weight: 800; color: var(--gold); }
+    .back-btn { background: none; border: none; color: var(--text-dark); font-size: 15px; font-weight: 700; cursor: pointer; padding: 6px 10px; border-radius: 10px; }
+
+    .section-title { font-size: 17px; font-weight: 800; margin-bottom: 10px; color: var(--text-dark); display: flex; justify-content: space-between; align-items: center; }
+    .clear-link { font-size: 12px; color: var(--gold); font-weight: 700; cursor: pointer; background: none; border: none; }
+
+    .search-box { position: relative; margin-bottom: 10px; }
+    .search-box input { width: 100%; padding: 10px 38px 10px 14px; border-radius: 14px; border: 1.5px solid var(--border-soft); background: var(--card-bg); font-size: 14px; color: var(--text-dark); outline: none; }
+    .search-box input:focus { border-color: var(--gold); }
+    .search-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 15px; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border-soft); background: var(--card-bg); color: var(--text-dark); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .tab-btn.active { background: var(--pistachio); color: #fff; border-color: var(--pistachio); }
+
+    .ingredients-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 185px; overflow-y: auto; padding: 2px; margin-bottom: 16px; }
+    .ing-chip { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 6px; border-radius: 12px; border: 1.5px solid var(--border-soft); background: var(--card-bg); color: var(--text-dark); font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; }
+    .ing-chip.selected { background: var(--pistachio); color: #fff; border-color: var(--pistachio); }
+
+    .moods-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .mood-pill { padding: 8px 14px; border-radius: 22px; border: 1.5px solid var(--border-soft); background: var(--card-bg); color: var(--text-dark); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .mood-pill.selected { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+    .counter-box { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); border: 1.5px solid var(--border-soft); border-radius: 16px; padding: 9px 18px; margin-bottom: 18px; }
+    .counter-btn { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--gold); background: var(--bg-cream); color: var(--gold); font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .counter-value { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .types-section, .saved-section { margin-bottom: 18px; }
+    .types-list, .saved-list { display: flex; flex-direction: column; gap: 8px; }
+    .type-item, .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 13px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+    .type-item:hover, .saved-item:hover { border-color: var(--gold); }
+    .type-item:active, .saved-item:active { transform: scale(0.99); }
+    .type-left { display: flex; align-items: center; gap: 10px; }
+    .type-emoji { font-size: 24px; }
+    .type-name { font-size: 14px; font-weight: 800; color: var(--text-dark); }
+    .type-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .type-cal { font-size: 12px; font-weight: 800; color: var(--pistachio); background: rgba(38, 59, 45, 0.08); padding: 4px 9px; border-radius: 10px; }
+    .del-btn { background: none; border: none; color: #A6443B; font-size: 14px; font-weight: 800; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+    .empty-saved { font-size: 12.5px; color: var(--text-muted); text-align: center; background: var(--card-bg); border: 1px dashed var(--border-soft); border-radius: 14px; padding: 12px; }
+
+    .primary-btn { width: 100%; padding: 15px; border-radius: 16px; border: none; background: var(--gold); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(200, 125, 75, 0.28); margin-top: auto; }
+    .primary-btn:hover { background: var(--gold-dark); }
+    .hidden { display: none !important; }
+
+    .result-card { background: var(--card-bg); border: 1.5px solid var(--border-soft); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .recipe-emoji { font-size: 46px; text-align: center; margin-bottom: 6px; }
+    .recipe-title { font-size: 21px; font-weight: 800; text-align: center; color: var(--text-dark); margin-bottom: 8px; }
+    .badges { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge { padding: 4px 11px; border-radius: 14px; font-size: 11.5px; font-weight: 700; }
+    .badge-pistachio { background: var(--pistachio); color: #fff; }
+    .badge-gold { background: #F4E7DA; color: var(--gold-dark); }
+    .badge-soft { background: #E9EFEA; color: var(--pistachio); }
+
+    .live-adjust { display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--bg-cream); padding: 8px; border-radius: 12px; margin-bottom: 12px; }
+    .mini-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gold); background: #fff; color: var(--gold); font-weight: 800; cursor: pointer; }
+
+    .health-box { background: linear-gradient(135deg, rgba(38, 59, 45, 0.06), rgba(200, 125, 75, 0.08)); border: 1px solid rgba(38, 59, 45, 0.16); border-radius: 14px; padding: 11px 13px; margin-bottom: 14px; }
+    .health-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; color: var(--pistachio); margin-bottom: 4px; }
+    .health-note { font-size: 12.5px; color: var(--text-dark); line-height: 1.6; }
+
+    .ingredients-table { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; border-top: 1px solid var(--border-soft); padding-top: 13px; margin-bottom: 14px; }
+    .ing-row { background: var(--bg-cream); padding: 8px 12px; border-radius: 12px; display: flex; flex-direction: column; }
+    .ing-name { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+    .ing-grams { font-size: 15.5px; font-weight: 800; color: var(--pistachio); font-variant-numeric: tabular-nums; }
+
+    .steps-box { background: var(--bg-cream); border-radius: 14px; padding: 13px 15px; }
+    .steps-box h4 { font-size: 14px; font-weight: 800; margin-bottom: 8px; color: var(--text-dark); }
+    .steps-box ol { padding-right: 18px; font-size: 13px; line-height: 1.85; color: var(--text-dark); }
+    .steps-box ol li { margin-bottom: 6px; }
+
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+    .secondary-btn { padding: 13px; border-radius: 14px; border: 1.5px solid var(--border-soft); background: var(--card-bg); color: var(--text-dark); font-size: 14px; font-weight: 800; cursor: pointer; }
+    .save-btn { padding: 13px; border-radius: 14px; border: none; background: var(--gold); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--pistachio); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 14px; font-weight: 700; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="bg-shapes">
+    <div class="shape-ring shape-ring-1"></div>
+    <div class="shape-ring shape-ring-2"></div>
+    <div class="shape-blob"></div>
+  </div>
+  <div class="content-layer">
+    <div class="header">
+      <button id="backBtn" class="back-btn hidden" onclick="showHome()">❮ رجوع</button>
+      <div class="brand" id="brandHeader">
+        <div class="brand-icon">⚖️</div>
+        <div class="brand-title">على قدك</div>
+      </div>
+      <div style="width: 60px;" id="headerSpacer" class="hidden"></div>
+    </div>
+
+    <div id="homeScreen" style="display:flex; flex-direction:column; flex:1;">
+      <div class="section-title">
+        <span>شو الموجود عندك؟</span>
+        <button class="clear-link" onclick="clearIngredients()">مسح الكل</button>
+      </div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="ابحث عن مكون..." oninput="renderIngredients()">
+      </div>
+      <div class="tabs" id="categoryTabs">
+        <button class="tab-btn active" onclick="setCategory('all', this)">الكل</button>
+        <button class="tab-btn" onclick="setCategory('basics', this)">أساسيات</button>
+        <button class="tab-btn" onclick="setCategory('dairy', this)">دهون وألبان</button>
+        <button class="tab-btn" onclick="setCategory('nuts', this)">مكسرات ونكهات</button>
+      </div>
+      <div class="ingredients-grid" id="ingredientsGrid"></div>
+
+      <div class="section-title">شو مزاجك اليوم؟</div>
+      <div class="moods-wrap" id="moodsWrap">
+        <button class="mood-pill selected" data-mood="crispy" onclick="selectMood(this)">✓ مقرمش من برا وطري من جوا</button>
+        <button class="mood-pill" data-mood="fast" onclick="selectMood(this)">سريع وخفيف</button>
+        <button class="mood-pill" data-mood="rich" onclick="selectMood(this)">غني ومركّز</button>
+      </div>
+
+      <div class="section-title">كم قطعة / حصة بدك؟</div>
+      <div class="counter-box">
+        <button class="counter-btn" onclick="changeCount(-2)">−</button>
+        <div class="counter-value"><span id="countDisplay">12</span> قطعة</div>
+        <button class="counter-btn" onclick="changeCount(2)">+</button>
+      </div>
+
+      <div class="types-section">
+        <div class="section-title">
+          <span>الأنواع الموجودة</span>
+          <span style="font-size:12px; color:var(--text-muted); font-weight:700;">اضغط لفتح الوصفة</span>
+        </div>
+        <div class="types-list" id="typesList"></div>
+      </div>
+
+      <div class="saved-section">
+        <div class="section-title">
+          <span>الوصفات المحفوظة</span>
+          <button class="clear-link" onclick="clearSavedRecipes()">مسح السجل</button>
+        </div>
+        <div class="saved-list" id="savedList"></div>
+      </div>
+
+      <button class="primary-btn" id="solveBtn" onclick="showResult()">اعطيني الحل</button>
+    </div>
+
+    <div id="resultScreen" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+      <div class="result-card">
+        <div class="recipe-emoji" id="resEmoji">🍪</div>
+        <div class="recipe-title" id="resTitle">برازق شامية بالسمسم والفستق</div>
+        <div class="badges">
+          <span class="badge badge-gold" id="resMood">⭐ مقرمشة من برا وطري من جوا</span>
+          <span class="badge badge-pistachio" id="resTime">الوقت: 20 دقيقة</span>
+          <span class="badge badge-soft" id="resCalBadge">~135 سعرة / قطعة</span>
+        </div>
+
+        <div class="live-adjust">
+          <span style="font-size:13px; font-weight:700;">تعديل الكمية:</span>
+          <button class="mini-btn" onclick="changeCount(-2, true)">−</button>
+          <strong id="resCountDisplay" style="font-size:16px;">12 قطعة</strong>
+          <button class="mini-btn" onclick="changeCount(2, true)">+</button>
+        </div>
+
+        <div class="health-box">
+          <div class="health-header">
+            <span>🌿 لمحة صحية وتوازن</span>
+            <span id="resTotalCal">المجموع: ~1,620 سعرة</span>
+          </div>
+          <div class="health-note" id="resHealthNote"></div>
+        </div>
+
+        <div style="font-size:14px; font-weight:800; margin-bottom:8px;">المقادير المضبوطة بالغرام:</div>
+        <div class="ingredients-table" id="resIngredients"></div>
+
+        <div class="steps-box">
+          <h4>خطوات التحضير التفصيلية:</h4>
+          <ol id="resSteps"></ol>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="secondary-btn" id="nextRecipeBtn" onclick="nextRecipe()">🔄 جرّب خيار ثاني</button>
+        <button class="save-btn" onclick="saveRecipe()">✓ تم التنفيذ! (احفظ)</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">تم حفظ الوصفة في سجلّك بنجاح! 🎉</div>
+<script>
+  const INGREDIENTS = [
+    { id: 'flour', name: 'طحين', icon: '🌾', cat: 'basics' },
+    { id: 'semolina', name: 'سميد', icon: '🥣', cat: 'basics' },
+    { id: 'starch', name: 'نشاء', icon: '❄️', cat: 'basics' },
+    { id: 'kunafa', name: 'كنافة', icon: '🧶', cat: 'basics' },
+    { id: 'ghee', name: 'سمنة', icon: '🫙', cat: 'dairy' },
+    { id: 'milk', name: 'حليب', icon: '🥛', cat: 'dairy' },
+    { id: 'yogurt', name: 'لبن زبادي', icon: '🥣', cat: 'dairy' },
+    { id: 'qishta', name: 'قشطة', icon: '🍦', cat: 'dairy' },
+    { id: 'sugar', name: 'سكر', icon: '🧊', cat: 'nuts' },
+    { id: 'syrup', name: 'قطر', icon: '🍯', cat: 'nuts' },
+    { id: 'pistachio', name: 'فستق', icon: '🟢', cat: 'nuts' },
+    { id: 'sesame', name: 'سمسم', icon: '🌱', cat: 'nuts' },
+    { id: 'dates', name: 'تمر', icon: '🌴', cat: 'nuts' },
+    { id: 'blossom', name: 'ماء زهر', icon: '🌸', cat: 'nuts' },
+    { id: 'mahlab', name: 'محلب', icon: '🌿', cat: 'nuts' }
+  ];
+
+  const RECIPES = [
+    {
+      id: 'barazek', title: 'برازق شامية بالسمسم والفستق', emoji: '🍪', mood: 'crispy',
+      moodLabel: '⭐ مقرمشة من برا وطري من جوا', time: '20 دقيقة', baseCount: 25,
+      calPerPiece: 135,
+      healthNote: 'غنية بالسمنة والسمسم والفستق (دهون مشبعة ودهون نباتية مفيدة). قطعة أو قطعتان مع شاي أو متّة بدون سكر بتعطي توازن لطيف بدون ثقل.',
+      required: ['flour', 'ghee', 'sugar'], optional: ['sesame', 'pistachio', 'syrup', 'mahlab'],
+      items: [
+        { name: 'طحين متعدد الاستعمالات', amount: 250, unit: 'غ' },
+        { name: 'سمنة حيوانية باردة', amount: 125, unit: 'غ' },
+        { name: 'سكر بودرة', amount: 100, unit: 'غ' },
+        { name: 'قطر ثقيل (شيرة)', amount: 30, unit: 'غ' },
+        { name: 'ماء بارد جداً', amount: 30, unit: 'مل' },
+        { name: 'سمسم محمص للتغليف', amount: 150, unit: 'غ' },
+        { name: 'فستق حلبي مجروش', amount: 50, unit: 'غ' },
+        { name: 'محلب مطحون', amount: 2, unit: 'غ' }
+      ],
+      steps: [
+        'تحضير قاعدة العجين: اخلط الطحين المنخول مع السمنة الباردة والمحلب وافركهم بأطراف الأصابع حتى يتشرب الطحين الدهن ويصبح مثل الرمل المبلول.',
+        'إضافة السكر والسوائل: أضف السكر البودرة والقطر الثقيل والماء البارد جداً، ولمّ العجينة برفق بأطراف الأصابع بدون عجن قوي حتى لا تنشط مادة الغلوتين وتقسى القطع.',
+        'تجهيز التغليف والصينية: ضع الفستق المجروش في صحن والسمسم المحمص في صحن واسع، وجهّز صينية مبطنة بورق زبدة أو مدهونة مسحة خفيفة جداً.',
+        'التشكيل والخبز: خذ كرة صغيرة، اضغط وجهها العلوي على الفستق ثم اقلبها على السمسم واضغط قليلاً ليثبت، واخبزها على حرارة 180° مئوية لمدة 10–12 دقيقة حتى يصبح السمسم ذهبياً دون حرق الفستق، واتركها تبرد تماماً لتقرمش.'
+      ]
+    },
+    {
+      id: 'ghraybeh', title: 'غريبة شامية تذوب بالفم', emoji: '🥯', mood: 'crispy',
+      moodLabel: '⭐ مقرمشة وناعمة وتذوب بالفم', time: '18 دقيقة', baseCount: 20,
+      calPerPiece: 145,
+      healthNote: 'تعتمد بشكل أساسي على السمنة والسكر والطحين، لذلك سعراتها مركّزة نسبياً؛ الالتزام بحجم القطعة الصغير يوفّر عليك زيادة السعرات بسهولة.',
+      required: ['flour', 'ghee', 'sugar'], optional: ['pistachio'],
+      items: [
+        { name: 'طحين أبيض منخول', amount: 250, unit: 'غ' },
+        { name: 'سمنة حيوانية لينة', amount: 125, unit: 'غ' },
+        { name: 'سكر بودرة ناعم', amount: 100, unit: 'غ' },
+        { name: 'فستق حلبي للتزيين', amount: 20, unit: 'غ' }
+      ],
+      steps: [
+        'خفق السمنة والسكر: ضع السمنة اللينة (غير السائحة) مع السكر البودرة واخفقهم جيداً حتى يتضاعف الحجم ويصبح المزيج فاتح اللون وكريمياً.',
+        'إضافة الطحين: أضف الطحين المنخول على دفعات وقلّب ببطء وهدوء حتى تتشكل عجينة طرية ومتماسكة ولا تلتصق باليد.',
+        'التشكيل والتزيين: قطّع العجينة لكرات متساوية ولفّها بين راحتي اليد بلطف لتجنب ظهور شقوق كبيرة، ثم ضع حبة فستق حلبي في المنتصف.',
+        'الخبز الهادئ والتبريد: اخبزها في فرن محمى مسبقاً على حرارة 160° مئوية لمدة 10–12 دقيقة فقط (ستكون طرية عند إخراجها)، واتركها في الصينية لتبرد وتتماسك تماماً قبل نقلها.'
+      ]
+    },
+    {
+      id: 'maamoul', title: 'معمول الطحين الفاخر بالتمر', emoji: '🥮', mood: 'rich',
+      moodLabel: '⭐ غني ومركّز بالمحلب والسمنة', time: '30 دقيقة', baseCount: 20,
+      calPerPiece: 175,
+      healthNote: 'حشوة التمر تمنح حلاوة طبيعية وأليافاً مقارنة بالسكر المكرر، لكن العجين غني بالسمنة؛ اختيار قطعة واحدة مشبعة أفضل من الإكثار.',
+      required: ['flour', 'ghee', 'dates'], optional: ['sugar', 'milk', 'mahlab'],
+      items: [
+        { name: 'طحين أبيض ناعم', amount: 300, unit: 'غ' },
+        { name: 'سمنة حيوانية', amount: 150, unit: 'غ' },
+        { name: 'سكر بودرة', amount: 60, unit: 'غ' },
+        { name: 'حليب بارد', amount: 50, unit: 'مل' },
+        { name: 'عجوة تمر مطحونة', amount: 250, unit: 'غ' },
+        { name: 'محلب مطحون', amount: 3, unit: 'غ' }
+      ],
+      steps: [
+        'بسّ العجين والراحة: اخلط الطحين مع السمنة والمحلب وافركهم جيداً، ثم غطّ الخليط واتركه يرتاح 15 إلى 30 دقيقة ليتشرب النكهات.',
+        'تجهيز الحشوة: اعجن التمر المطحون مع القليل من السمنة أو نقطة زيت لتسهيل تكويره إلى كرات صغيرة أصغر من كرات العجين.',
+        'الحشو والتشكيل: خذ كرة عجين، افتح لها تجويفاً بإصبعك، ضع كرة التمر بالداخل وأغلقها بإحكام، ثم اضغطها في قالب المعمول وأخرجها بلطف.',
+        'الخبز السريع: اخبز المعمول على حرارة عالية (200°–220° مئوية) في الرف الأوسط لمدة 8–10 دقائق فقط حتى يأخذ لوناً خفيفاً من الأسفل ويحافظ على رسمة القالب.'
+      ]
+    },
+    {
+      id: 'harissa', title: 'هريسة نبكية بالسميد والقطر', emoji: '🍰', mood: 'rich',
+      moodLabel: '⭐ غنية ومشربة بالقطر الساخن', time: '35 دقيقة', baseCount: 12,
+      calPerPiece: 260,
+      healthNote: 'تحتوي على سكريات سريعة من القطر والسميد؛ يمكنك تخفيف حلاوتها قليلاً عبر تقليل كمية القطر المضافة عند التشريب حسب الرغبة.',
+      required: ['semolina', 'sugar'], optional: ['yogurt', 'ghee', 'syrup', 'pistachio'],
+      items: [
+        { name: 'سميد خشن أو وسط', amount: 500, unit: 'غ' },
+        { name: 'سكر أبيض', amount: 200, unit: 'غ' },
+        { name: 'لبن زبادي (أو حليب)', amount: 200, unit: 'غ' },
+        { name: 'سمنة مذابة', amount: 100, unit: 'غ' },
+        { name: 'قطر ساخن للتشريب', amount: 350, unit: 'مل' },
+        { name: 'فستق حلبي للتزيين', amount: 30, unit: 'غ' }
+      ],
+      steps: [
+        'خلط المكونات وإراحة السميد: اخلط السميد مع السكر واللبن الزبادي والسمنة المذابة حتى تتجانس، ثم اترك المزيج يرتاح 20 دقيقة لتمتص حبات السميد السوائل.',
+        'المدّ والتقطيع: ادهن الصينية بالسمنة، مدّ خليط الهريسة بالتساوي وملّس السطح بيد مبللة قليلاً، ثم قطّعها إلى مربعات أو معينات قبل الخبز.',
+        'التزيين والخبز: زيّن كل قطعة بحبة فستق حلبي واضغطها قليلاً، واخبزها على حرارة 190° مئوية لمدة 25–30 دقيقة حتى تتحمر الأطراف ويصبح الوجه ذهبياً.',
+        'التشريب بالقطر: فور إخراج الصينية الساخنة من الفرن، اسقِها بالقطر الساخن تدريجياً واتركها ترتاح وتتشرب جيداً قبل التقديم.'
+      ]
+    },
+    {
+      id: 'muhallabia', title: 'مهلبية شامية بماء الزهر والفستق', emoji: '🍮', mood: 'fast',
+      moodLabel: '⭐ سريعة وخفيفة بـ 10 دقائق', time: '10 دقائق', baseCount: 4,
+      calPerPiece: 165,
+      healthNote: 'من الخيارات الأخف والأسهل هضماً لاحتوائها على الحليب بدون سمنة إضافية، وتقدر تخفف سكرها بسهولة دون أن يتأثر قوامها.',
+      required: ['milk', 'starch'], optional: ['sugar', 'blossom', 'pistachio'],
+      items: [
+        { name: 'حليب سائل كامل الدسم', amount: 500, unit: 'مل' },
+        { name: 'نشاء الذرة', amount: 40, unit: 'غ' },
+        { name: 'سكر أبيض', amount: 60, unit: 'غ' },
+        { name: 'ماء زهر', amount: 5, unit: 'مل' },
+        { name: 'فستق حلبي مطحون', amount: 15, unit: 'غ' }
+      ],
+      steps: [
+        'التذويب على البارد: ضع الحليب البارد في قدر وأضف إليه النشاء والسكر وحرّك جيداً بمضرب يدوي قبل تشغيل النار حتى يذوب النشاء تماماً ولا يترك تكتلات.',
+        'الطبخ والتحريك المستمر: ضع القدر على نار متوسطة مع التحريك المستمر دون توقف حتى يبدأ المزيج بالغليان ويثقل قوامه ويصبح ناعماً.',
+        'إضافة ماء الزهر: أطفئ النار أو خفّفها لأدنى درجة، أضف ماء الزهر وحرّك تقليبة سريعة للحفاظ على عبق النكهة.',
+        'السكب والتبريد: اسكب المهلبية في كاسات أو أطباق التقديم، واتركها لتبرد بحرارة الغرفة ثم أدخلها البراد ورشّ عليها الفستق الحلبي قبل التقديم.'
+      ]
+    }
+  ];
+    const STORAGE_KEY = 'ala_qaddak_saved_recipes_v1';
+  let selectedIngredients = new Set(['flour', 'ghee', 'sugar', 'pistachio']);
+  let currentCategory = 'all';
+  let selectedMood = 'crispy';
+  let targetCount = 12;
+  let matchedRecipes = [];
+  let currentRecipeIndex = 0;
+
+  function loadSavedRecipes() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function persistSavedRecipes(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function renderSavedRecipes() {
+    const container = document.getElementById('savedList');
+    const saved = loadSavedRecipes();
+    container.innerHTML = '';
+
+    if (!saved.length) {
+      container.innerHTML = '<div class="empty-saved">لسا ما حفظت وصفات — اضغط "تم التنفيذ! (احفظ)" داخل أي وصفة ليظهر هنا.</div>';
+      return;
+    }
+
+    saved.forEach((entry, idx) => {
+      const div = document.createElement('div');
+      div.className = 'saved-item';
+      div.onclick = () => openSavedEntry(entry);
+      div.innerHTML = `
+        <div class="type-left">
+          <span class="type-emoji">${entry.emoji}</span>
+          <div>
+            <div class="type-name">${entry.title}</div>
+            <div class="type-sub">${entry.count} قطعة • ~${entry.totalCal.toLocaleString()} سعرة • ${entry.dateLabel}</div>
+          </div>
+        </div>
+        <button class="del-btn" title="حذف" onclick="event.stopPropagation(); deleteSavedEntry(${idx})">✕</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function openSavedEntry(entry) {
+    const found = RECIPES.find(r => r.id === entry.recipeId);
+    if (!found) return;
+    targetCount = entry.count;
+    document.getElementById('countDisplay').innerText = targetCount;
+    matchedRecipes = [found];
+    currentRecipeIndex = 0;
+    document.getElementById('homeScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+    document.getElementById('backBtn').classList.remove('hidden');
+    document.getElementById('headerSpacer').classList.remove('hidden');
+    renderRecipeCard();
+  }
+
+  function deleteSavedEntry(idx) {
+    const saved = loadSavedRecipes();
+    saved.splice(idx, 1);
+    persistSavedRecipes(saved);
+    renderSavedRecipes();
+  }
+
+  function clearSavedRecipes() {
+    persistSavedRecipes([]);
+    renderSavedRecipes();
+  }
+
+  function renderTypesList() {
+    const list = document.getElementById('typesList');
+    list.innerHTML = '';
+    RECIPES.forEach(recipe => {
+      const div = document.createElement('div');
+      div.className = 'type-item';
+      div.onclick = () => openSpecificRecipe(recipe.id);
+      div.innerHTML = `
+        <div class="type-left">
+          <span class="type-emoji">${recipe.emoji}</span>
+          <div>
+            <div class="type-name">${recipe.title}</div>
+            <div class="type-sub">الوقت: ${recipe.time} • الأساس: ${recipe.baseCount} قطعة</div>
+          </div>
+        </div>
+        <span class="type-cal">~${recipe.calPerPiece} سعرة</span>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function openSpecificRecipe(recipeId) {
+    const found = RECIPES.find(r => r.id === recipeId);
+    if (!found) return;
+    matchedRecipes = [found];
+    currentRecipeIndex = 0;
+    document.getElementById('homeScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+    document.getElementById('backBtn').classList.remove('hidden');
+    document.getElementById('headerSpacer').classList.remove('hidden');
+    renderRecipeCard();
+  }
+
+  function renderIngredients() {
+    const grid = document.getElementById('ingredientsGrid');
+    const query = document.getElementById('searchInput').value.trim();
+    grid.innerHTML = '';
+
+    const filtered = INGREDIENTS.filter(ing => {
+      const matchCat = currentCategory === 'all' || ing.cat === currentCategory;
+      const matchQuery = ing.name.includes(query);
+      return matchCat && matchQuery;
+    });
+
+    filtered.forEach(ing => {
+      const btn = document.createElement('div');
+      btn.className = 'ing-chip' + (selectedIngredients.has(ing.id) ? ' selected' : '');
+      btn.innerHTML = `<span>${ing.icon}</span><span>${ing.name}</span>`;
+      btn.onclick = () => toggleIngredient(ing.id);
+      grid.appendChild(btn);
+    });
+
+    updateMatchedCount();
+  }
+
+  function toggleIngredient(id) {
+    if (selectedIngredients.has(id)) selectedIngredients.delete(id);
+    else selectedIngredients.add(id);
+    renderIngredients();
+  }
+
+  function clearIngredients() {
+    selectedIngredients.clear();
+    renderIngredients();
+  }
+
+  function setCategory(cat, el) {
+    currentCategory = cat;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    renderIngredients();
+  }
+
+  function selectMood(el) {
+    document.querySelectorAll('.mood-pill').forEach(p => {
+      p.classList.remove('selected');
+      p.innerText = p.innerText.replace('✓ ', '');
+    });
+    el.classList.add('selected');
+    el.innerText = '✓ ' + el.innerText;
+    selectedMood = el.dataset.mood;
+    updateMatchedCount();
+  }
+
+  function changeCount(delta, isResultScreen = false) {
+    targetCount = Math.max(2, targetCount + delta);
+    document.getElementById('countDisplay').innerText = targetCount;
+    if (isResultScreen) renderRecipeCard();
+  }
+
+  function getMatches() {
+    if (selectedIngredients.size === 0) return RECIPES;
+    const scored = RECIPES.map(recipe => {
+      let score = 0;
+      recipe.required.forEach(r => { if (selectedIngredients.has(r)) score += 3; });
+      recipe.optional.forEach(o => { if (selectedIngredients.has(o)) score += 1; });
+      if (recipe.mood === selectedMood) score += 2;
+      return { recipe, score };
+    });
+    scored.sort((a, b) => b.score - a.score);
+    const valid = scored.filter(s => s.score > 0).map(s => s.recipe);
+    return valid.length > 0 ? valid : RECIPES;
+  }
+
+  function updateMatchedCount() {
+    matchedRecipes = getMatches();
+    document.getElementById('solveBtn').innerText = `اعطيني الحل (${matchedRecipes.length} وصفات)`;
+  }
+
+  function showResult() {
+    matchedRecipes = getMatches();
+    currentRecipeIndex = 0;
+    document.getElementById('homeScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+    document.getElementById('backBtn').classList.remove('hidden');
+    document.getElementById('headerSpacer').classList.remove('hidden');
+    renderRecipeCard();
+  }
+
+  function showHome() {
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('homeScreen').classList.remove('hidden');
+    document.getElementById('backBtn').classList.add('hidden');
+    document.getElementById('headerSpacer').classList.add('hidden');
+    renderSavedRecipes();
+  }
+
+  function renderRecipeCard() {
+    const r = matchedRecipes[currentRecipeIndex];
+    const ratio = targetCount / r.baseCount;
+    const totalCal = Math.round(r.calPerPiece * targetCount);
+
+    document.getElementById('resEmoji').innerText = r.emoji;
+    document.getElementById('resTitle').innerText = r.title;
+    document.getElementById('resMood').innerText = r.moodLabel;
+    document.getElementById('resTime').innerText = `الوقت: ${r.time}`;
+    document.getElementById('resCalBadge').innerText = `~${r.calPerPiece} سعرة / قطعة`;
+    document.getElementById('resCountDisplay').innerText = `${targetCount} قطعة`;
+    document.getElementById('resTotalCal').innerText = `المجموع: ~${totalCal.toLocaleString()} سعرة`;
+    document.getElementById('resHealthNote').innerText = r.healthNote;
+
+    const table = document.getElementById('resIngredients');
+    table.innerHTML = '';
+
+    r.items.forEach(item => {
+      const calcVal = Math.max(1, Math.round(item.amount * ratio));
+      const row = document.createElement('div');
+      row.className = 'ing-row';
+      row.innerHTML = `<span class="ing-name">${item.name}</span><span class="ing-grams">${calcVal} ${item.unit}</span>`;
+      table.appendChild(row);
+    });
+
+    const stepsList = document.getElementById('resSteps');
+    stepsList.innerHTML = '';
+    r.steps.forEach(s => {
+      const li = document.createElement('li');
+      li.innerText = s;
+      stepsList.appendChild(li);
+    });
+
+    const nextBtn = document.getElementById('nextRecipeBtn');
+    nextBtn.innerText = matchedRecipes.length > 1
+      ? `🔄 جرّب خيار ثاني (${currentRecipeIndex + 1}/${matchedRecipes.length})`
+      : '🔄 خيار واحد مطابق';
+  }
+
+  function nextRecipe() {
+    if (matchedRecipes.length <= 1) return;
+    currentRecipeIndex = (currentRecipeIndex + 1) % matchedRecipes.length;
+    renderRecipeCard();
+  }
+
+  function saveRecipe() {
+    const r = matchedRecipes[currentRecipeIndex];
+    if (!r) return;
+    const saved = loadSavedRecipes();
+    const now = new Date();
+    const dateLabel = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+    saved.unshift({
+      recipeId: r.id,
+      title: r.title,
+      emoji: r.emoji,
+      count: targetCount,
+      totalCal: Math.round(r.calPerPiece * targetCount),
+      dateLabel
+    });
+    persistSavedRecipes(saved.slice(0, 20));
+    renderSavedRecipes();
+
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  renderTypesList();
+  renderSavedRecipes();
+  renderIngredients();
+</script>
+</body>
+</html>
